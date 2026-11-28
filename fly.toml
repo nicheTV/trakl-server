@@ -1,0 +1,16 @@
+app = "trakl-server" # Change this if you used a different name in Fly.io
+primary_region = "mia" # Change to your preferred region (mia, iad, etc.)
+
+[build]
+  image = "traccar/traccar:latest"
+
+[http_service]
+  internal_port = 8082
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[mounts]]
+  source = "traccar_data"
+  destination = "/opt/traccar/data"
