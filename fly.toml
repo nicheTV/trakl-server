@@ -1,16 +1,26 @@
-app = "trakl-server" # Change this if you used a different name in Fly.io
-primary_region = "mia" # Change to your preferred region (mia, iad, etc.)
+# fly.toml app configuration file generated for trakl-server on 2026-11-29T07:18:10Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'trakl-server'
+primary_region = 'cdg'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
+
+[[mounts]]
+  source = 'traccar_data'
+  destination = '/opt/traccar/data'
 
 [http_service]
   internal_port = 8082
   force_https = true
-  auto_stop_machines = false
+  auto_stop_machines = 'off'
   auto_start_machines = true
   min_machines_running = 1
 
-[[mounts]]
-  source = "traccar_data"
-  destination = "/opt/traccar/data"
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1
