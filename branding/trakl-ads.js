@@ -1,96 +1,55 @@
 (async function() {
-    try {
-        // 1. Check if user is Pro
-        const r = await fetch("/api/session");
-        let isPro = false;
-        if (r.ok) {
-            const u = await r.json();
-            const activeSub = !u.expirationTime || new Date(u.expirationTime).getTime() > Date.now();
-            if ((u.attributes?.pro === true || u.attributes?.pro === "true") && activeSub) {
-                isPro = true;
-            }
-        }
-        // If Pro, exit completely
-        if (isPro) return;
-
-        // 2. Load Adsterra Social Bar immediately
+    // Wait 1 second to make sure the page is drawn
+    setTimeout(() => {
+        
+        // 1. Load Social Bar
         const sb = document.createElement("script");
         sb.setAttribute("data-cfasync", "false");
         sb.src = "https://czernik.org/14/27c419339c841fcf2ae038498c7e78e0";
         document.body.appendChild(sb);
 
-        let bannerInjected = false;
-        let checkInterval;
+        // 2. Create the Banner Wrapper
+        const wrap = document.createElement("div");
+        wrap.id = "trakl-ad-wrap";
+        wrap.style.cssText = "position:fixed;bottom:74px;left:12px;z-index:9998;max-width:270px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;";
+        
+        // 3. Create the Unlock Button
+        const btn = document.createElement("a");
+        btn.href = "https://budgetezy.org/4/733680da1e67ae9d8d0703bfa4db5e02"; 
+        btn.target = "_blank";
+        btn.rel = "noopener noreferrer";
+        btn.textContent = "⏰ Remove Banner Ads (1h)"; 
+        btn.style.cssText = "background:#1565c0;color:#fff;padding:6px 12px;border-radius:18px;font:600 11px sans-serif;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,0.35);cursor:pointer;";
+        
+        // 4. Create the Native Banner Container
+        const box = document.createElement("div");
+        box.id = "container-62102acca93982c9d4b88790af8be275";
+        box.style.cssText = "background:rgba(20,20,20,0.78);backdrop-filter:blur(4px);border-radius:10px;padding:4px;max-height:110px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.3);";
+        
+        // 5. Put it all together
+        wrap.appendChild(btn);
+        wrap.appendChild(box);
+        document.body.appendChild(wrap);
 
-        // 3. Function to inject the Native Banner & Reward Button
-        function injectNativeBanner() {
-            if (bannerInjected) return;
+        // 6. Load the Native Banner Script
+        const nb = document.createElement("script");
+        nb.async = true;
+        nb.setAttribute("fetchpriority", "high");
+        nb.setAttribute("data-cfasync", "false");
+        nb.src = "https://czernik.org/21/62102acca93982c9d4b88790af8be275";
+        document.body.appendChild(nb);
+
+        // 7. The Button Click Logic (Just removes the ad for 1 hour)
+        btn.onclick = function() {
+            localStorage.setItem("trakl_nb_pause", Date.now().toString());
+            wrap.remove();
             
-            const k = "trakl_nb_pause";
-            const cd = 3600000; // 1 hour
-            const last = parseInt(localStorage.getItem(k) || "0", 10);
+            const t = document.createElement("div");
+            t.textContent = "✅ Thank you! Banner ads paused for 1 hour.";
+            t.style.cssText = "position:fixed;bottom:60px;left:50%;transform:translateX(-50%);z-index:10000;background:#1b5e20;color:#fff;padding:12px 20px;border-radius:24px;font:600 13px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.6);text-align:center;width:90%;max-width:350px;";
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 60000);
+        };
 
-            if (Date.now() - last >= cd) {
-                bannerInjected = true;
-                
-                // Stop checking the screen since we found the map!
-                clearInterval(checkInterval);
-
-                const wrap = document.createElement("div");
-                wrap.id = "trakl-ad-wrap";
-                wrap.style.cssText = "position:fixed;bottom:74px;left:12px;z-index:9998;max-width:270px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;";
-                
-                const btn = document.createElement("a");
-                btn.href = "https://budgetezy.org/4/733680da1e67ae9d8d0703bfa4db5e02"; 
-                btn.target = "_blank";
-                btn.rel = "noopener noreferrer";
-                btn.textContent = "⏰ Remove Banner Ads (1h)"; 
-                btn.style.cssText = "background:#1565c0;color:#fff;padding:6px 12px;border-radius:18px;font:600 11px sans-serif;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,0.35);cursor:pointer;";
-                
-                const box = document.createElement("div");
-                box.id = "container-62102acca93982c9d4b88790af8be275";
-                box.style.cssText = "background:rgba(20,20,20,0.78);backdrop-filter:blur(4px);border-radius:10px;padding:4px;max-height:110px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.3);";
-                
-                wrap.appendChild(btn);
-                wrap.appendChild(box);
-                document.body.appendChild(wrap);
-
-                const nb = document.createElement("script");
-                nb.async = true;
-                nb.setAttribute("fetchpriority", "high");
-                nb.setAttribute("data-cfasync", "false");
-                nb.src = "https://czernik.org/21/62102acca93982c9d4b88790af8be275";
-                document.body.appendChild(nb);
-
-                btn.onclick = function() {
-                    localStorage.setItem(k, Date.now().toString());
-                    wrap.remove();
-                    bannerInjected = false; 
-                    
-                    const t = document.createElement("div");
-                    t.textContent = "✅ Thank you! Banner ads paused for 1 hour.";
-                    t.style.cssText = "position:fixed;bottom:60px;left:50%;transform:translateX(-50%);z-index:10000;background:#1b5e20;color:#fff;padding:12px 20px;border-radius:24px;font:600 13px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.6);text-align:center;width:90%;max-width:350px;";
-                    document.body.appendChild(t);
-                    setTimeout(() => t.remove(), 60000);
-                };
-            }
-        }
-
-        // 4. The Screen Watcher
-        // This checks the page 10 times a second. It is incredibly lightweight.
-        checkInterval = setInterval(() => {
-            // Look for Traccar's map or bottom navigation bar
-            const hasMap = document.querySelector('.leaflet-container') || document.querySelector('.map-container') || document.querySelector('.navigation');
-            // Look for the login password field
-            const isLoginPage = document.querySelector('input[type="password"]');
-
-            // If we see the map, and we are NOT on the login page, inject the ad!
-            if (hasMap && !isLoginPage) {
-                injectNativeBanner();
-            }
-        }, 100);
-
-    } catch(e) {
-        console.error("Trakl Ad Script Error:", e);
-    }
+    }, 1000);
 })();
