@@ -85,18 +85,24 @@
         }
     }
 
-    // 5. THE TIMERS (Your Strategy)
+    // 5. THE TIMERS (The Multi-Stage Fail-Safe)
     
-    // First Check: Wait 10 seconds (lets the page settle after login)
+    // First Check: 10 Seconds
     setTimeout(async () => {
         await checkProStatus();
         injectBanner();
     }, 10000); 
 
-    // Second Check: Wait 25 seconds total (reassurance check)
+    // Second Check: 25 Seconds (10s + 15s)
     setTimeout(async () => {
         await checkProStatus();
         injectBanner();
     }, 25000);
+
+    // Third Check: 95 Seconds (25s + 70s)
+    setTimeout(async () => {
+        await checkProStatus();
+        injectBanner();
+    }, 95000);
 
 })();
