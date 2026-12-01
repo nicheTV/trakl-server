@@ -1,6 +1,6 @@
 (async function() {
     try {
-        // 1. Check if user is Pro. If yes, abort immediately (no ads at all).
+        // 1. Check if user is Pro
         const r = await fetch("/api/session");
         let isPro = false;
         if (r.ok) {
@@ -10,18 +10,19 @@
                 isPro = true;
             }
         }
+        // If Pro, exit completely
         if (isPro) return;
 
-        // 2. Load Adsterra Social Bar immediately. 
-        // This shows on the login page AND the dashboard for free users.
+        // 2. Load Adsterra Social Bar immediately
         const sb = document.createElement("script");
         sb.setAttribute("data-cfasync", "false");
         sb.src = "https://czernik.org/14/27c419339c841fcf2ae038498c7e78e0";
         document.body.appendChild(sb);
 
         let bannerInjected = false;
+        let checkInterval;
 
-        // 3. The function that injects the Native Banner & Reward Button
+        // 3. Function to inject the Native Banner & Reward Button
         function injectNativeBanner() {
             if (bannerInjected) return;
             
@@ -32,6 +33,9 @@
             if (Date.now() - last >= cd) {
                 bannerInjected = true;
                 
+                // Stop checking the screen since we found the map!
+                clearInterval(checkInterval);
+
                 const wrap = document.createElement("div");
                 wrap.id = "trakl-ad-wrap";
                 wrap.style.cssText = "position:fixed;bottom:74px;left:12px;z-index:9998;max-width:270px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;";
@@ -72,26 +76,19 @@
             }
         }
 
-        // 4. Listen for the "Login" button click
-        document.addEventListener('click', function(e) {
-            // Check if the clicked element is a submit button (the login button)
-            if (e.target.closest('button[type="submit"]') || e.target.closest('input[type="submit"]')) {
-                // Wait 2 seconds for the map to load, then check if we are actually inside
-                setTimeout(() => {
-                    // Only inject if the map container exists (meaning login was successful)
-                    if (document.querySelector('.leaflet-container') || document.querySelector('.map-container')) {
-                        injectNativeBanner();
-                    }
-                }, 2000);
-            }
-        });
+        // 4. The Screen Watcher
+        // This checks the page 10 times a second. It is incredibly lightweight.
+        checkInterval = setInterval(() => {
+            // Look for Traccar's map or bottom navigation bar
+            const hasMap = document.querySelector('.leaflet-container') || document.querySelector('.map-container') || document.querySelector('.navigation');
+            // Look for the login password field
+            const isLoginPage = document.querySelector('input[type="password"]');
 
-        // 5. Handle the case where they refresh the page while already logged in
-        setTimeout(() => {
-            if (document.querySelector('.leaflet-container') || document.querySelector('.map-container')) {
+            // If we see the map, and we are NOT on the login page, inject the ad!
+            if (hasMap && !isLoginPage) {
                 injectNativeBanner();
             }
-        }, 2000);
+        }, 100);
 
     } catch(e) {
         console.error("Trakl Ad Script Error:", e);
