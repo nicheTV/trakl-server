@@ -4,7 +4,7 @@
 #
 
 app = 'trakl-server'
-primary_region = 'mia'
+primary_region = 'iad'
 
 [build]
   dockerfile = 'Dockerfile'
