@@ -5,7 +5,6 @@ primary_region = 'cdg'
   dockerfile = 'Dockerfile'
 
 # --- TRACKER PORT CONFIGURATION ---
-# This allows Jimi (GT06) devices to connect on port 5023
 [[services]]
   internal_port = 5023
   protocol = "tcp"
@@ -28,9 +27,6 @@ primary_region = 'cdg'
   cpu_kind = 'shared'
   cpus = 1
 
-# --- DATABASE ENVIRONMENT VARIABLES ---
-# Note: Do NOT put real passwords here. 
-# We will set these securely via the Fly.io CLI in the steps below.
 [env]
   CONFIG_USE_ENVIRONMENT_VARIABLES = "true"
   WEB_OVERRIDE = "/opt/traccar/custom-branding"
